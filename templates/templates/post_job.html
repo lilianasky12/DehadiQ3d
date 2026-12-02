@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Post a Job | DehadiQ{% endblock %}
+{% block body_class %}feature-page{% endblock %}
+{% block navbar %}{% include 'partials/site_nav.html' %}{% endblock %}
+{% block content %}
+<main class="feature-container">
+    <div class="page-heading">
+        <span class="eyebrow">EMPLOYER WORKSPACE</span>
+        <h1>Post a Job</h1>
+        <p>Fill in the details of the daily-wage work you want to offer.</p>
+    </div>
+
+    <div class="prototype-notice"><strong>Employer notice:</strong> Please provide accurate work details. Published jobs will be visible in the jobs directory.</div>
+
+    {% if errors %}
+    <div class="alert alert-error"><strong>Please correct these details:</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>
+    {% endif %}
+
+    <form class="feature-card job-form" method="POST" action="{{ url_for('post_job') }}" enctype="multipart/form-data" id="postJobForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+            <div class="form-column">
+                <div class="form-group">
+                    <label for="jobTitle">Job Title *</label>
+                    <input id="jobTitle" name="title" type="text" maxlength="100" required placeholder="e.g. Wall Repair" value="{{ form.get('title', '') }}">
+                </div>
+                <div class="form-group">
+                    <label for="jobCategory">Select Category *</label>
+                    <select id="jobCategory" name="category" required>
+                        <option value="">Choose a skill</option>
+                        {% for skill in skills %}<option value="{{ skill }}" {% if form.get('category') == skill %}selected{% endif %}>{{ skill }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="jobDescription">Work Description *</label>
+                    <textarea id="jobDescription" name="description" rows="4" maxlength="200" required placeholder="Describe the work, tools or experience required...">{{ form.get('description', '') }}</textarea>
+                    <div class="field-meta"><span>Keep the description clear and simple.</span><span id="descriptionCount">0/200</span></div>
+                </div>
+                <div class="form-group">
+                    <label for="jobLocation">Work Area / Location *</label>
+                    <input id="jobLocation" name="location" type="text" maxlength="150" required placeholder="e.g. Shalimar Garden, Lahore" value="{{ form.get('location', '') }}">
+                </div>
+            </div>
+
+            <div class="form-column">
+                <div class="form-group">
+                    <label for="jobImage">Upload Work Image <span class="optional-label">(Optional)</span></label>
+                    <div class="upload-panel">
+                        <img id="jobImagePreview" class="upload-preview" alt="Selected job image preview" hidden>
+                        <div class="upload-empty" id="imageEmpty"><span>🖼️</span><strong>Add a work photo</strong><small>JPG, PNG or WebP image</small></div>
+                        <input id="jobImage" name="job_image" type="file" accept="image/png,image/jpeg,image/webp">
+                        <label for="jobImage" class="btn outline-btn upload-label">Choose Image</label>
+                        <button type="button" id="removeJobImage" class="text-button" hidden>Remove image</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Voice Message <span class="optional-label">(Optional)</span></label>
+                    <div class="voice-panel">
+                        <button type="button" class="record-button" id="recordVoice" aria-label="Start voice recording">🎙</button>
+                        <div class="voice-copy"><strong id="recordTitle">Record work details</strong><span id="recordStatus">Tap the microphone to start</span></div>
+                        <span class="record-timer" id="recordTimer">00:00</span>
+                    </div>
+                    <audio id="voicePreview" class="voice-preview" controls hidden></audio>
+                    <input type="file" id="voiceUpload" name="voice_message" accept="audio/*" hidden>
+                    <p class="field-hint">Recorded voice message will be uploaded with the job when you submit the form.</p>
+                </div>
+                <div class="form-group">
+                    <label for="workDate">Work Start Date</label>
+                    <input id="workDate" name="work_date" type="date" value="{{ form.get('work_date', '') }}">
+                </div>
+                <div class="form-group two-fields">
+                    <div><label for="workerCount">Workers Required *</label><input id="workerCount" name="workers_required" type="number" min="1" max="100" value="{{ form.get('workers_required', '1') }}" required></div>
+                    <div><label for="dailyWage">Daily Wage (PKR)</label><input id="dailyWage" name="daily_wage" type="number" min="1" max="1000000" placeholder="e.g. 2000" value="{{ form.get('daily_wage', '') }}"></div>
+                </div>
+                <div class="form-group">
+                    <label for="workingHours">Working Hours</label>
+                    <select id="workingHours" name="working_hours">
+                        <option value="">Select working hours</option>
+                        <option value="4 hours" {% if form.get('working_hours') == '4 hours' %}selected{% endif %}>4 hours</option>
+                        <option value="6 hours" {% if form.get('working_hours') == '6 hours' %}selected{% endif %}>6 hours</option>
+                        <option value="8 hours" {% if form.get('working_hours') == '8 hours' %}selected{% endif %}>8 hours</option>
+                        <option value="10 hours" {% if form.get('working_hours') == '10 hours' %}selected{% endif %}>10 hours</option>
+                        <option value="To be discussed" {% if form.get('working_hours') == 'To be discussed' %}selected{% endif %}>To be discussed</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="form-actions"><a class="btn outline-btn" href="{{ url_for('jobs') }}">View Jobs</a><button class="btn primary-btn submit-job-btn" type="submit">➤ &nbsp; Post Job</button></div>
+    </form>
+</main>
+{% endblock %}
+{% block footer %}{% include 'partials/site_footer.html' %}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/post_job.js') }}"></script>{% endblock %}

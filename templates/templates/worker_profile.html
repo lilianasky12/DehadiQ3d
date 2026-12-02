@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ worker.name }} | DehadiQ{% endblock %}
+{% block body_class %}feature-page{% endblock %}
+{% block navbar %}{% include 'partials/site_nav.html' %}{% endblock %}
+{% block content %}
+<main class="feature-container profile-container">
+    <a class="back-link" href="{{ url_for('find_workers') }}">← Back to Find Workers</a>
+
+    <section class="profile-hero-card">
+        <div class="profile-avatar">{{ worker.name[-2:] }}</div>
+        <div class="profile-identity"><span class="sample-pill">REGISTERED WORKER</span><h1>{{ worker.name }}</h1><span class="skill-chip">{{ worker.skill }}</span><p>📍 {{ worker.area }}</p><span class="available-tag">{{ worker.availability }}</span></div>
+    </section>
+    <section class="profile-details-grid">
+        <article class="feature-card"><span class="eyebrow">WORK EXPERIENCE</span><h2>{{ worker.experience_years }} Years</h2><p>Experience in {{ worker.skill|lower }} work.</p></article>
+        <article class="feature-card"><span class="eyebrow">SKILL SUMMARY</span><h2>{{ worker.skill }}</h2><p>{{ worker.summary }}</p></article>
+        <article class="feature-card"><span class="eyebrow">LOCATION</span><h2>{{ worker.area }}</h2><p>General work area supplied during registration.</p></article>
+    </section>
+    <div class="profile-action-note"><p>For privacy, worker phone numbers and CNIC details are not displayed publicly. Employer contact workflow will be added in a later phase.</p><a class="btn primary-btn" href="{{ url_for('login') }}">Go to Login</a></div>
+</main>
+{% endblock %}
+{% block footer %}{% include 'partials/site_footer.html' %}{% endblock %}

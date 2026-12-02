@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ text_dir }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}DehadiQ{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% if lang == 'ur' %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&display=swap">
+    {% endif %}
+    {% block head %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+
+{% block navbar %}{% endblock %}
+
+<a class="lang-fab" href="{{ url_for('set_language', code=other_lang) }}" hreflang="{{ other_lang }}" aria-label="Language">🌐 {{ lang_names[other_lang] }}</a>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-wrap">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+{% block footer %}{% endblock %}
+
+<script src="{{ url_for('static', filename='js/password_toggle.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

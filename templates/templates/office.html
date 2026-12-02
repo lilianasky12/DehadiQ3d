@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}DehadiQ | AI-Based Daily Wage Labor Management System{% endblock %}
+{% block body_class %}office-page{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/office3d.css') }}">
+{% endblock %}
+
+{% block navbar %}
+<header class="o-top">
+    <a href="{{ url_for('index') }}" class="o-brand" aria-label="DehadiQ"><span class="o-logo">D</span><b>Dehadi<i>Q</i></b></a>
+    <nav class="o-menu" id="oMenu" aria-label="Departments">
+        <button type="button" data-goto="reception" class="is-active">Home</button>
+        <button type="button" data-goto="employers">Employers</button>
+        <button type="button" data-goto="workers">Workers</button>
+        <button type="button" data-goto="jobs">Jobs</button>
+        <button type="button" data-goto="attendance">Attendance</button>
+        <button type="button" data-goto="payments">Payments</button>
+        <button type="button" data-goto="insights">Insights</button>
+    </nav>
+    <div class="o-auth">
+        <a class="o-lang" href="{{ url_for('set_language', code=other_lang) }}" hreflang="{{ other_lang }}">🌐 {{ lang_names[other_lang] }}</a>
+        {% if signed_in_user %}
+        {% set r = signed_in_user['role'] %}
+        <a class="o-btn o-btn-green" href="{{ url_for('labor_dashboard') if r == 'labor' else (url_for('admin_dashboard') if r == 'admin' else url_for('employee_dashboard')) }}">Dashboard</a>
+        <a class="o-btn o-btn-light" href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+        <a class="o-btn o-btn-green" href="{{ url_for('login') }}">Login</a>
+        <a class="o-btn o-btn-light" href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div id="oLoader" class="o-loader" role="status">
+    <div class="o-loader-card">
+        <div class="o-loader-logo">D</div>
+        <h2>Dehadi<i>Q</i></h2>
+        <div class="o-loader-bar"><span id="oLoaderBar"></span></div>
+        <p>Loading the DehadiQ office…</p>
+    </div>
+</div>
+
+<!-- 3D stage (fixed) -->
+<div id="oStage" class="o-stage" aria-hidden="true">
+    <canvas id="oCanvas"></canvas>
+    <div id="oYou" class="o-you">YOU</div>
+</div>
+
+<div class="o-caption" id="oCaption" aria-live="polite">
+    <small id="oCapKicker">Reception</small>
+    <strong id="oCapTitle">Welcome to DehadiQ</strong>
+    <span id="oCapHint">Scroll to walk through the office</span>
+</div>
+
+<div class="o-progress" aria-label="Scroll progress"><span id="oProgress"></span></div>
+
+<!-- Reception hero text (visible only at the start) -->
+<section class="o-hero" id="oHero">
+    <p class="o-kicker">AI-Based Daily Wage Labor Management System</p>
+    <h1>Connect · Hire · Work<br><span>Smarter Together</span></h1>
+    <p class="o-sub">Empowering Pakistan's Workforce with Technology</p>
+    <div class="o-hero-btns">
+        <a class="o-btn o-btn-green big" href="{{ url_for('register') }}">Get Started</a>
+        <button type="button" class="o-btn o-btn-ghost big" data-goto="employers">Start the Tour</button>
+    </div>
+</section>
+
+<div class="o-live"><span class="dot"></span> Live · <b id="oWorkerCount">{{ stats.workers }}</b> <span>Registered workers</span></div>
+
+<!-- Department panels: only the active one is shown -->
+<div class="o-panels" id="oPanels">
+    <aside class="o-panel" data-panel="reception" hidden>
+        <h3>Our Services</h3>
+        <ul class="o-services">
+            <li><button type="button" data-goto="workers">Find Workers</button></li>
+            <li><button type="button" data-goto="jobs">Post Jobs</button></li>
+            <li><button type="button" data-goto="attendance">Track Attendance</button></li>
+            <li><button type="button" data-goto="payments">Manage Payments</button></li>
+            <li><button type="button" data-goto="insights">Get Insights</button></li>
+        </ul>
+        <div class="o-body" data-body></div>
+    </aside>
+    <aside class="o-panel" data-panel="employers" hidden>
+        <header><span class="o-ico">🏢</span><h3>Employer Department</h3></header>
+        <div class="o-body" data-body></div>
+        <div class="o-links">
+            <a href="{{ url_for('post_job') }}">Post a Job</a>
+            <a href="{{ url_for('find_workers') }}">Find Workers</a>
+            <a href="{{ url_for('manage_applications') }}">View applications</a>
+            <a href="{{ url_for('jobs') }}">Manage posted jobs</a>
+        </div>
+    </aside>
+    <aside class="o-panel" data-panel="workers" hidden>
+        <header><span class="o-ico">👷</span><h3>Worker Department</h3></header>
+        <div class="o-body" data-body></div>
+        <div class="o-links">
+            <a href="{{ url_for('register') }}">Worker registration</a>
+            <a href="{{ url_for('jobs') }}">Find available jobs</a>
+            <a href="{{ url_for('labor_dashboard') }}">Worker dashboard</a>
+        </div>
+    </aside>
+    <aside class="o-panel" data-panel="jobs" hidden>
+        <header><span class="o-ico">📋</span><h3>Job Management Department</h3></header>
+        <div class="o-body" data-body></div>
+        <div class="o-links">
+            <a href="{{ url_for('post_job') }}">Post a Job</a>
+            <a href="{{ url_for('jobs') }}">Available Jobs</a>
+            <a href="{{ url_for('manage_applications') }}">Application management</a>
+        </div>
+    </aside>
+    <aside class="o-panel" data-panel="attendance" hidden>
+        <header><span class="o-ico">🗓️</span><h3>Attendance Department</h3></header>
+        <div class="o-body" data-body></div>
+        <div class="o-links"><a href="{{ url_for('attendance_dashboard') }}">Open full page</a></div>
+    </aside>
+    <aside class="o-panel" data-panel="payments" hidden>
+        <header><span class="o-ico">💳</span><h3>Payment Department</h3></header>
+        <div class="o-body" data-body></div>
+        <div class="o-links">
+            <a href="{{ url_for('payments_page') }}">Payment Records</a>
+            <a href="{{ url_for('disputes_page') }}">Disputes</a>
+            <a href="{{ url_for('wage_estimator') }}">Wage Estimator</a>
+        </div>
+    </aside>
+    <aside class="o-panel o-wide" data-panel="insights" hidden>
+        <header><span class="o-ico">📊</span><h3>Insights Department</h3></header>
+        <div class="o-body" data-body></div>
+        {% if signed_in_user and signed_in_user['role'] == 'admin' %}<div class="o-links"><a href="{{ url_for('reports_page') }}">Reports</a></div>{% endif %}
+    </aside>
+</div>
+
+<!-- Bottom dock -->
+<nav class="o-dock" id="oDock" aria-label="Departments">
+    <button type="button" data-goto="employers"><span>🏢</span>Employers Dashboard</button>
+    <button type="button" data-goto="workers"><span>👷</span>Workers Dashboard</button>
+    <button type="button" data-goto="jobs"><span>📋</span>Job Posting &amp; Matching</button>
+    <button type="button" data-goto="attendance"><span>🗓️</span>Attendance Management</button>
+    <button type="button" data-goto="payments"><span>💳</span>Payments &amp; Records</button>
+    <button type="button" data-goto="insights"><span>📊</span>Insights &amp; Analytics</button>
+</nav>
+
+<ol class="o-dots" id="oDots" aria-hidden="true"></ol>
+<a class="o-classic" href="{{ url_for('classic_home') }}">Classic site</a>
+
+<!-- Fallback for browsers without WebGL: plain department cards -->
+<noscript><p class="o-nojs"><a href="{{ url_for('classic_home') }}">Classic site</a></p></noscript>
+
+<!-- Tall element that gives the page its scroll length -->
+<div id="oScroll" class="o-scroll"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.DQ = {
+    lang: {{ lang|tojson }},
+    dir: {{ text_dir|tojson }},
+    T: {{ js_strings|tojson }},
+    api: {{ url_for('api_dept', name='__DEPT__')|tojson }},
+    csrf: {{ csrf_token()|tojson }},
+    actorModel: {{ url_for('static', filename='models/actor.glb')|tojson }},
+    urls: {
+        login: {{ url_for('login')|tojson }}, register: {{ url_for('register')|tojson }},
+        jobs: {{ url_for('jobs')|tojson }}, postJob: {{ url_for('post_job')|tojson }},
+        findWorkers: {{ url_for('find_workers')|tojson }}, attendance: {{ url_for('attendance_dashboard')|tojson }},
+        payments: {{ url_for('payments_page')|tojson }}, manageApps: {{ url_for('manage_applications')|tojson }}
+    }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/office3d.js') }}" defer></script>
+{% endblock %}

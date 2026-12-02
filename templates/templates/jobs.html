@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Daily Jobs | DehadiQ{% endblock %}
+{% block body_class %}feature-page{% endblock %}
+{% block navbar %}{% include 'partials/site_nav.html' %}{% endblock %}
+{% block content %}
+<main class="feature-container wide-container">
+    <div class="page-heading">
+        <span class="eyebrow">DAILY WORK OPPORTUNITIES</span>
+        <h1>Available Jobs</h1>
+        <p>Explore current daily-wage opportunities posted by DehadiQ employers.</p>
+    </div>
+    <section class="filter-panel jobs-filter">
+        <div class="form-group"><label for="jobSearch">Search jobs</label><input id="jobSearch" type="search" placeholder="Search job title or location..."></div>
+        <div class="form-group"><label for="jobCategoryFilter">Category</label><select id="jobCategoryFilter"><option value="">All categories</option>{% for skill in skills %}<option value="{{ skill }}">{{ skill }}</option>{% endfor %}</select></div>
+        <button class="btn primary-btn filter-button" id="clearJobFilters" type="button">Clear Filters</button>
+    </section>
+    <div class="results-heading"><div><span class="eyebrow">JOB LISTINGS</span><h2 id="jobResultCount">{{ jobs|length }} available jobs</h2></div><span class="sample-pill">LIVE DATABASE</span></div>
+    <section class="jobs-list" id="jobsList">
+        {% for job in jobs %}
+        <article class="job-list-card" data-title="{{ job.title|lower }}" data-category="{{ job.category }}" data-area="{{ job.location|lower }}">
+            <div class="job-category-icon">{% if job.category == 'Mason' %}🧱{% elif job.category == 'Electrician' %}⚡{% elif job.category == 'Plumber' %}🚰{% elif job.category == 'Painter' %}🎨{% else %}🛠️{% endif %}</div>
+            <div class="job-card-main"><div class="worker-title-line"><h3>{{ job.title }}</h3><span class="skill-chip">{{ job.category }}</span></div><p>{{ job.description }}</p><div class="worker-meta"><span>📍 {{ job.location }}</span><span>👷 {{ job.workers_required }} worker(s)</span><span>◷ {{ job.work_date or 'Date to be discussed' }}</span></div></div>
+            <div class="job-card-side"><strong>{{ ('Rs. ' ~ job.daily_wage ~ ' / day') if job.daily_wage else 'Wage negotiable' }}</strong>
+                {% if signed_in_user and signed_in_user['role'] == 'labor' %}<form method="POST" action="{{ url_for('apply_for_job', job_id=job.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn primary-btn" type="submit">Apply for Job</button></form>
+                {% elif signed_in_user %}<span class="field-hint">Worker account required to apply</span>
+                {% else %}<a href="{{ url_for('login') }}" class="btn outline-btn">Login to Apply</a>{% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </section>
+    <div class="empty-filter-state" id="noJobResults" hidden><h3>No matching jobs</h3><p>Try another keyword or category, or check back later.</p></div>
+</main>
+{% endblock %}
+{% block footer %}{% include 'partials/site_footer.html' %}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/jobs.js') }}"></script>{% endblock %}

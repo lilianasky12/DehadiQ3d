@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}DehadiQ | Daily Wage Work in Pakistan{% endblock %}
+
+{% block navbar %}
+<header class="navbar">
+    <a href="{{ url_for('index') }}" class="logo">Dehadi<span>Q</span></a>
+
+    <nav class="desktop-nav">
+        <a href="#home" class="active">Home</a>
+        <a href="#about">About Us</a>
+        <a href="#services">Services</a>
+        <a href="{{ url_for('find_workers') }}">Find Workers</a>
+        <a href="{{ url_for('jobs') }}">Jobs</a>
+        <a href="#contact">Contact</a>
+        <a href="{{ url_for('login') }}">Login</a>
+        <a href="{{ url_for('register') }}" class="nav-button">Register</a>
+    </nav>
+</header>
+{% endblock %}
+
+{% block content %}
+<main>
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="badge">Daily Wage Work Platform for Pakistan</div>
+            <h1>Find Skilled Workers<br><span>in Minutes.</span></h1>
+            <p>
+                DehadiQ connects employers with skilled daily-wage workers.
+                Find nearby talent, share work opportunities and make daily
+                work management easier.
+            </p>
+            <div class="hero-buttons">
+                <a href="{{ url_for('register') }}" class="btn primary-btn">Get Started</a>
+                <a href="#categories" class="btn outline-btn">Explore Skills</a>
+            </div>
+            <div class="hero-trust">
+                <span>✓ Simple registration</span>
+                <span>✓ Local work opportunities</span>
+                <span>✓ Multiple skill categories</span>
+            </div>
+        </div>
+
+        <div class="hero-card">
+            <div class="hero-card-header">
+                <span class="status-dot"></span>
+                Popular work categories
+            </div>
+            <div class="work-preview">
+                <div class="work-icon">⚡</div>
+                <div><h3>Electrician</h3><p>Electrical installation and repair</p></div>
+            </div>
+            <div class="work-preview">
+                <div class="work-icon">🧱</div>
+                <div><h3>Mason</h3><p>Brickwork and construction</p></div>
+            </div>
+            <div class="work-preview">
+                <div class="work-icon">🚰</div>
+                <div><h3>Plumber</h3><p>Water pipes and plumbing</p></div>
+            </div>
+            <a href="#categories" class="hero-card-link">View all categories →</a>
+        </div>
+    </section>
+
+    <section class="intro-strip">
+        <div><strong>For Employers</strong><span>Find workers for your daily projects.</span></div>
+        <div><strong>For Workers</strong><span>Discover work that matches your skills.</span></div>
+        <div><strong>For Supervisors</strong><span>Support work and attendance management.</span></div>
+    </section>
+
+    <section class="content-section" id="about">
+        <div class="section-heading">
+            <span>WHO WE ARE</span>
+            <h2>About DehadiQ</h2>
+            <p>
+                DehadiQ is an AI-based daily wage labor management platform
+                designed for Pakistan. It aims to make it easier for employers
+                to find skilled workers and for workers to access suitable
+                daily employment opportunities.
+            </p>
+        </div>
+        <div class="about-grid">
+            <article class="info-panel">
+                <div class="info-icon">🎯</div>
+                <h3>Our Mission</h3>
+                <p>To make daily employment more accessible, organized and transparent for workers and employers.</p>
+            </article>
+            <article class="info-panel">
+                <div class="info-icon">🌱</div>
+                <h3>Our Vision</h3>
+                <p>To build a trusted digital network where skills connect with local work opportunities.</p>
+            </article>
+            <article class="info-panel">
+                <div class="info-icon">🤝</div>
+                <h3>Our Commitment</h3>
+                <p>To support fair communication, clear work details and better daily work records.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="content-section soft-section" id="services">
+        <div class="section-heading">
+            <span>WHAT WE OFFER</span>
+            <h2>Our Services</h2>
+            <p>Tools designed to support the daily hiring and labor management process.</p>
+        </div>
+        <div class="service-grid">
+            <article class="service-card"><div class="service-icon">🔎</div><h3>Worker Search</h3><p>Search workers by skill and location.</p></article>
+            <article class="service-card"><div class="service-icon">📋</div><h3>Job Posting</h3><p>Share job requirements and work details.</p></article>
+            <article class="service-card"><div class="service-icon">📍</div><h3>Location Matching</h3><p>Find workers around the job location.</p></article>
+            <article class="service-card"><div class="service-icon">🕒</div><h3>Attendance Records</h3><p>Maintain work hours and attendance records.</p></article>
+            <article class="service-card"><div class="service-icon">💰</div><h3>Wage Management</h3><p>Keep daily wage and payment records organized.</p></article>
+            <article class="service-card"><div class="service-icon">🎙️</div><h3>Voice Support</h3><p>Support voice-based job details for easier communication.</p></article>
+        </div>
+        <p class="feature-note">Note: Some smart services are planned features and will be enabled as development progresses.</p>
+    </section>
+
+    <section class="content-section" id="categories">
+        <div class="section-heading">
+            <span>SKILLED LABOR</span>
+            <h2>Explore Work Categories</h2>
+            <p>Different skills for different project needs.</p>
+        </div>
+        <div class="category-grid">
+            <article class="category-card"><span>⚡</span><h3>Electrician</h3><p>Electrical work and repairs</p></article>
+            <article class="category-card"><span>🚰</span><h3>Plumber</h3><p>Water pipes and fittings</p></article>
+            <article class="category-card"><span>🎨</span><h3>Painter</h3><p>Painting and wall finishing</p></article>
+            <article class="category-card"><span>🪚</span><h3>Carpenter</h3><p>Woodwork and furniture</p></article>
+            <article class="category-card"><span>🧱</span><h3>Mason</h3><p>Brickwork and construction</p></article>
+            <article class="category-card"><span>🧹</span><h3>Cleaner</h3><p>Site and general cleaning</p></article>
+            <article class="category-card"><span>🛠️</span><h3>Welder</h3><p>Metal joining and fabrication</p></article>
+            <article class="category-card"><span>❄️</span><h3>AC Technician</h3><p>AC installation and repair</p></article>
+        </div>
+    </section>
+
+    <section class="content-section soft-section" id="how-it-works">
+        <div class="section-heading">
+            <span>GET STARTED</span>
+            <h2>How DehadiQ Works</h2>
+            <p>A simple process to bring workers and employers together.</p>
+        </div>
+        <div class="steps-grid">
+            <article class="step-card"><span>01</span><h3>Create an Account</h3><p>Register using the relevant account type.</p></article>
+            <article class="step-card"><span>02</span><h3>Post or Find Work</h3><p>Employers post jobs and workers explore opportunities.</p></article>
+            <article class="step-card"><span>03</span><h3>Connect</h3><p>Review suitable skills and job requirements.</p></article>
+            <article class="step-card"><span>04</span><h3>Work & Manage</h3><p>Keep work, attendance and wage details organized.</p></article>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <div><h2>Ready to get started?</h2><p>Join DehadiQ and connect skills with daily work opportunities.</p></div>
+        <div class="cta-actions"><a href="{{ url_for('jobs') }}" class="btn cta-btn">Explore Jobs</a><a href="{{ url_for('register') }}" class="btn cta-btn">Create Your Account</a></div>
+    </section>
+
+    <section class="content-section contact-section" id="contact">
+        <div class="section-heading">
+            <span>GET IN TOUCH</span>
+            <h2>Contact Us</h2>
+            <p>For questions or support, use the contact details provided by the DehadiQ project team.</p>
+        </div>
+        <div class="contact-card">
+            <div><span>✉️</span><strong>Email</strong><p>Contact details will be added by the project administrator.</p></div>
+            <div><span>📍</span><strong>Location</strong><p>Pakistan</p></div>
+        </div>
+    </section>
+</main>
+{% endblock %}
+
+{% block footer %}
+<footer class="footer">
+    <div class="footer-inner">
+        <a href="{{ url_for('index') }}" class="logo footer-logo">Dehadi<span>Q</span></a>
+        <p>Connecting skills with daily work opportunities across Pakistan.</p>
+        <div class="footer-links">
+            <a href="#home">Home</a><a href="#about">About</a><a href="#services">Services</a>
+            <a href="{{ url_for('find_workers') }}">Find Workers</a><a href="{{ url_for('jobs') }}">Jobs</a><a href="#contact">Contact</a>
+        </div>
+        <small>© 2026 DehadiQ. All rights reserved.</small>
+    </div>
+</footer>
+{% endblock %}
