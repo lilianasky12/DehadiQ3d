@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}{{ "Admin" if user["role"] == "admin" else "Employee" }} Dashboard | DehadiQ{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block navbar %}
+<header class="dashboard-navbar">
+    <a href="{{ url_for(user["role"] ~ '_dashboard') }}" class="logo">Dehadi<span>Q</span></a>
+
+    <div class="user-menu">
+        <a href="{{ url_for('notifications_page') }}">Notifications</a> <a href="{{ url_for('wage_estimator') }}">Wage Estimator</a> <a href="{{ url_for('disputes_page') }}">Disputes</a>
+        <span>🏢 {{ user["name"] }}</span>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<main class="dashboard-container" id="employerApp"
+      data-api-url="{{ url_for('nearby_labors') }}"
+      data-csrf="{{ csrf_token() }}">
+
+    <!-- WELCOME -->
+    <section class="dashboard-welcome">
+        <div>
+            <span class="dashboard-label">{{ label }}</span>
+            <h1>Welcome, {{ user["name"] }} 👋</h1>
+            <p>{{ intro }}</p>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <div class="dashboard-actions"><a class="btn outline-btn" href="{{url_for('payments_page')}}">Payment Records</a> <a class="btn outline-btn" href="{{url_for('manage_applications')}}">Manage Applications</a> {% if user['role']=='admin' %}<a class="btn outline-btn" href="{{url_for('reports_page')}}">Reports</a>{% endif %}</div>
+    <section class="dashboard-stats">
+
+        <div class="stat-card">
+            <div class="stat-icon">📝</div>
+            <div>
+                <span>Job Records</span>
+                <strong>{{ job_count }}</strong>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">👷</div>
+            <div>
+                <span>Available Labor</span>
+                <strong>{{ available_labor }}</strong>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div>
+                <span>Applications</span>
+                <strong>{{ application_count }}</strong>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="dashboard-tools">
+        <div class="dashboard-tool-heading">
+            <div><span class="small-label">QUICK ACCESS</span><h2>{{ "Admin Control Center" if user["role"] == "admin" else "Work Management" }}</h2></div>
+            <span class="sample-pill">DATABASE CONNECTED</span>
+        </div>
+        <div class="dashboard-tool-grid">
+            <a class="dashboard-tool-card" href="{{ url_for('post_job') }}"><span>📝</span><strong>Post a Job</strong><small>Create a work requirement</small></a>
+            <a class="dashboard-tool-card" href="{{ url_for('find_workers') }}"><span>👷</span><strong>Find Workers</strong><small>Search the worker directory</small></a>
+            <a class="dashboard-tool-card" href="{{ url_for('jobs') }}"><span>📋</span><strong>Manage Jobs</strong><small>View published job listings</small></a>
+            <a class="dashboard-tool-card" href="{{ url_for('payments_page') }}"><span>💳</span><strong>Payments</strong><small>Record wages and payment status</small></a>
+            <a class="dashboard-tool-card" href="{{ url_for('attendance_dashboard') }}"><span>🕒</span><strong>Attendance</strong><small>Review work hours</small></a>
+            <a class="dashboard-tool-card" href="{{ url_for('manage_applications') }}"><span>📨</span><strong>Applications</strong><small>Accept or reject applicants</small></a>
+        </div>
+    </section>
+
+    <!-- GRID -->
+    <section class="dashboard-grid">
+
+        <!-- POST WORK -->
+        <div class="dashboard-main-card">
+
+            <div class="card-heading">
+                <div>
+                    <span class="small-label">WORK MANAGEMENT</span>
+                    <h2>Post New Work</h2>
+                </div>
+                <span class="sample-pill">JOB MANAGEMENT</span>
+            </div>
+
+            <div class="empty-state">
+                <div class="empty-icon">📝</div>
+                <h3>Create a work opportunity</h3>
+                <p>Post work details and find suitable daily-wage workers.</p>
+                <a class="btn primary-btn" href="{{ url_for('post_job') }}">Post a Job</a>
+                <a class="btn outline-btn" href="{{ url_for('jobs') }}">View Jobs Directory</a>
+            </div>
+
+        </div>
+
+        <!-- FIND WORKERS -->
+        <div class="dashboard-side-card">
+
+            <span class="small-label">LABOR SEARCH</span>
+            <h2>Find Nearby Workers</h2>
+
+            <p>Find available workers near your work location according to their skills.</p>
+
+            <div class="search-form">
+
+                <label for="workerSkill">Select Required Skill</label>
+
+                <select id="workerSkill">
+                    <option value="">All Skills</option>
+                    {% for skill in skills %}
+                    <option value="{{ skill }}">{{ skill }}</option>
+                    {% endfor %}
+                </select>
+
+                <button type="button" id="locationBtn" class="btn outline-btn full-btn">
+                    📍 Use My Location
+                </button>
+
+                <div id="locationStatus" class="location-status">
+                    📍 Location not selected
+                </div>
+
+                <button type="button" id="findBtn" class="btn primary-btn full-btn">
+                    🔎 Find Nearby Workers
+                </button>
+
+            </div>
+
+            <a class="btn outline-btn full-btn" href="{{ url_for('find_workers') }}" style="margin-top:12px;">Open Worker Directory</a>
+
+            <h3 class="map-heading">Nearby Labor Map</h3>
+
+            <div id="nearbyMap" style="display:none;"></div>
+
+            <div id="nearbyWorkers" style="margin-top:25px;"></div>
+
+        </div>
+
+    </section>
+
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/employer.js') }}"></script>
+{% endblock %}

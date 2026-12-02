@@ -1,0 +1,6 @@
+instance/
+.venv/
+__pycache__/
+*.bat
+*_STATUS.md
+check_project.py

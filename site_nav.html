@@ -1,0 +1,22 @@
+<header class="navbar site-navbar">
+    <a href="{{ url_for('index') }}" class="logo">Dehadi<span>Q</span></a>
+    <nav class="desktop-nav">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('index') }}#about">About Us</a>
+        <a href="{{ url_for('index') }}#services">Services</a>
+        <a href="{{ url_for('find_workers') }}">Find Workers</a>
+        <a href="{{ url_for('jobs') }}">Jobs</a>
+        <a href="{{ url_for('wage_estimator') }}">Wage Estimator</a>
+        {% if signed_in_user %}
+        {% set r = signed_in_user['role'] %}
+        <a href="{{ url_for('labor_dashboard') if r == 'labor' else (url_for('admin_dashboard') if r == 'admin' else url_for('employee_dashboard')) }}">Dashboard</a>
+        <a href="{{ url_for('attendance_dashboard') }}">Attendance</a>
+        {% if r != 'labor' %}<a href="{{ url_for('payments_page') }}">Payments</a>{% endif %}
+        <a href="{{ url_for('logout') }}" class="nav-button">Logout</a>
+        {% else %}
+        <a href="{{ url_for('login') }}">Login</a>
+        <a href="{{ url_for('register') }}" class="nav-button">Register</a>
+        {% endif %}
+        <a href="{{ url_for('set_language', code=other_lang) }}" class="lang-link">🌐 {{ lang_names[other_lang] }}</a>
+    </nav>
+</header>

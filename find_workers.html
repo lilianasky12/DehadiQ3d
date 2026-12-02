@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Find Workers | DehadiQ{% endblock %}
+{% block body_class %}feature-page{% endblock %}
+{% block navbar %}{% include 'partials/site_nav.html' %}{% endblock %}
+{% block content %}
+<main class="feature-container wide-container">
+    <div class="page-heading">
+        <span class="eyebrow">SKILLED LABOR DIRECTORY</span>
+        <h1>Find Skilled Workers</h1>
+        <p>Search registered, phone-verified workers by skill, area and experience.</p>
+    </div>
+    <section class="filter-panel">
+        <div class="form-group"><label for="workerSearch">Search worker or area</label><input id="workerSearch" type="search" placeholder="Search by name or location..."></div>
+        <div class="form-group"><label for="workerSkillFilter">Category</label><select id="workerSkillFilter"><option value="">All categories</option>{% for skill in skills %}<option value="{{ skill }}">{{ skill }}</option>{% endfor %}</select></div>
+        <div class="form-group"><label for="workerExperienceFilter">Experience</label><select id="workerExperienceFilter"><option value="">Any experience</option><option value="1">1+ years</option><option value="3">3+ years</option><option value="5">5+ years</option></select></div>
+        <button class="btn primary-btn filter-button" id="clearWorkerFilters" type="button">Clear Filters</button>
+    </section>
+    <div class="results-heading"><div><span class="eyebrow">WORKER PROFILES</span><h2 id="workerResultCount">{{ workers|length }} registered profiles</h2></div><span class="sample-pill">LIVE DATABASE</span></div>
+    <section class="worker-directory" id="workerDirectory">
+        {% for worker in workers %}
+        <article class="directory-card" data-name="{{ worker.name|lower }}" data-skill="{{ worker.skill }}" data-area="{{ worker.area|lower }}" data-experience="{{ worker.experience_years }}">
+            <div class="worker-avatar">{{ worker.name[-2:] }}</div>
+            <div class="directory-main"><div class="worker-title-line"><h3>{{ worker.name }}</h3><span class="available-tag">{{ worker.availability }}</span></div><span class="skill-chip">{{ worker.skill }}</span><p>{{ worker.summary }}</p><div class="worker-meta"><span>▣ {{ worker.experience_years }} years experience</span><span>📍 {{ worker.area }}</span></div></div>
+            <a href="{{ url_for('worker_profile', worker_id=worker.id) }}" class="btn outline-btn profile-link">View Profile</a>
+        </article>
+        {% endfor %}
+    </section>
+    <div class="empty-filter-state" id="noWorkerResults" hidden><h3>No matching registered workers</h3><p>Try changing your search or check back when more workers register.</p></div>
+</main>
+{% endblock %}
+{% block footer %}{% include 'partials/site_footer.html' %}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/find_workers.js') }}"></script>{% endblock %}
